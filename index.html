@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Evolução">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Evolução — Treino</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="topbar-title" id="topbarTitle">Evolução</div>
+    <button class="icon-btn" id="settingsBtn" aria-label="Configurações">⚙️</button>
+  </header>
+
+  <!-- ================= DASHBOARD ================= -->
+  <main class="view active" id="view-dashboard">
+    <div class="reminder-banner" id="reminderBanner" style="display:none"></div>
+
+    <section class="hero-card">
+      <div class="hero-row">
+        <div>
+          <div class="hero-label">Sequência atual</div>
+          <div class="hero-value" id="streakValue">0 dias</div>
+        </div>
+        <div class="hero-emoji">🔥</div>
+      </div>
+    </section>
+
+    <section class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <div class="stat-num" id="statTotalWorkouts">0</div>
+        <div class="stat-lbl">Treinos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statWeekWorkouts">0</div>
+        <div class="stat-lbl">Essa semana</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statCurrentWeight">—</div>
+        <div class="stat-lbl">Peso atual</div>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Ações rápidas</h2>
+      </div>
+      <div class="quick-actions">
+        <button class="quick-btn" data-goto="new-workout" data-type="strength">
+          <span class="quick-icon">🏋️</span>
+          <span>Musculação</span>
+        </button>
+        <button class="quick-btn" data-goto="new-workout" data-type="cardio">
+          <span class="quick-icon">🏃</span>
+          <span>Cardio</span>
+        </button>
+        <button class="quick-btn" data-goto="builder">
+          <span class="quick-icon">🧩</span>
+          <span>Montar treino</span>
+        </button>
+        <button class="quick-btn" data-goto="new-measurement">
+          <span class="quick-icon">📏</span>
+          <span>Medidas</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Meus treinos montados</h2>
+        <button class="link-btn" data-goto="builder">+ criar</button>
+      </div>
+      <div id="templatesList" class="list"></div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Últimos treinos</h2>
+        <button class="link-btn" data-goto="history">ver tudo</button>
+      </div>
+      <div id="recentWorkoutsList" class="list"></div>
+    </section>
+  </main>
+
+  <!-- ================= NEW WORKOUT ================= -->
+  <main class="view" id="view-new-workout">
+    <section class="segmented" id="workoutTypeSeg">
+      <button class="seg-btn active" data-value="strength">Musculação</button>
+      <button class="seg-btn" data-value="cardio">Cardio</button>
+    </section>
+
+    <div class="form-row two-col">
+      <div>
+        <label class="form-label">Data</label>
+        <input type="date" id="workoutDate" class="form-input">
+      </div>
+      <div>
+        <label class="form-label">Duração (min)</label>
+        <input type="number" id="workoutDuration" class="form-input" placeholder="45">
+      </div>
+    </div>
+
+    <!-- Strength block -->
+    <div id="strengthBlock">
+      <div class="section-head">
+        <h2>Exercícios</h2>
+        <button class="link-btn" id="addExerciseBtn">+ adicionar</button>
+      </div>
+      <div id="exerciseList" class="list"></div>
+    </div>
+
+    <!-- Cardio block -->
+    <div id="cardioBlock" style="display:none">
+      <div class="form-row">
+        <label class="form-label">Atividade</label>
+        <select id="cardioActivity" class="form-input">
+          <option>Corrida</option>
+          <option>Caminhada</option>
+          <option>Bicicleta</option>
+          <option>Esteira</option>
+          <option>Natação</option>
+          <option>Pular corda</option>
+          <option>Elíptico</option>
+          <option>Outro</option>
+        </select>
+      </div>
+      <div class="form-row two-col">
+        <div>
+          <label class="form-label">Distância (km)</label>
+          <input type="number" step="0.01" id="cardioDistance" class="form-input" placeholder="5.0">
+        </div>
+        <div>
+          <label class="form-label">FC média (bpm)</label>
+          <input type="number" id="cardioHr" class="form-input" placeholder="140">
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Calorias (opcional)</label>
+        <input type="number" id="cardioCalories" class="form-input" placeholder="300">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label class="form-label">Observações</label>
+      <textarea id="workoutNotes" class="form-input" rows="2" placeholder="Como foi o treino?"></textarea>
+    </div>
+
+    <button class="primary-btn sticky-save" id="saveWorkoutBtn">Salvar treino</button>
+  </main>
+
+  <!-- ================= HISTORY ================= -->
+  <main class="view" id="view-history">
+    <div class="segmented" id="historyFilterSeg">
+      <button class="seg-btn active" data-value="all">Todos</button>
+      <button class="seg-btn" data-value="strength">Musculação</button>
+      <button class="seg-btn" data-value="cardio">Cardio</button>
+    </div>
+    <div id="historyList" class="list"></div>
+    <div class="empty-state" id="historyEmpty" style="display:none">
+      <div class="empty-emoji">📭</div>
+      <p>Nenhum treino registrado ainda.</p>
+    </div>
+  </main>
+
+  <!-- ================= PROGRESS ================= -->
+  <main class="view" id="view-progress">
+    <section class="section-block">
+      <div class="section-head"><h2>Volume de treino (semanal)</h2></div>
+      <div class="chart-card" id="volumeChart"></div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head"><h2>Peso corporal</h2></div>
+      <div class="chart-card" id="weightChart"></div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Progressão de carga</h2>
+      </div>
+      <select id="progressExerciseSelect" class="form-input" style="margin-bottom:12px"></select>
+      <div class="chart-card" id="exerciseChart"></div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Relatório de evolução</h2>
+      </div>
+      <button class="secondary-btn" id="generateReportBtn">📄 Gerar relatório</button>
+      <div id="reportOutput"></div>
+      <div id="reportActions" style="display:none;gap:10px;flex-direction:column">
+        <button class="secondary-btn" id="shareReportBtn">📤 Compartilhar relatório</button>
+        <button class="secondary-btn" id="downloadReportBtn">⬇️ Baixar relatório (.html)</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= MEASUREMENTS ================= -->
+  <main class="view" id="view-measurements">
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Nova medição</h2>
+      </div>
+      <div class="form-row two-col">
+        <div>
+          <label class="form-label">Data</label>
+          <input type="date" id="measDate" class="form-input">
+        </div>
+        <div>
+          <label class="form-label">Peso (kg)</label>
+          <input type="number" step="0.1" id="measWeight" class="form-input" placeholder="80.0">
+        </div>
+      </div>
+      <div class="form-row two-col">
+        <div>
+          <label class="form-label">Cintura (cm)</label>
+          <input type="number" step="0.1" id="measWaist" class="form-input" placeholder="85">
+        </div>
+        <div>
+          <label class="form-label">Quadril (cm)</label>
+          <input type="number" step="0.1" id="measHip" class="form-input" placeholder="95">
+        </div>
+      </div>
+      <div class="form-row two-col">
+        <div>
+          <label class="form-label">Peito (cm)</label>
+          <input type="number" step="0.1" id="measChest" class="form-input" placeholder="100">
+        </div>
+        <div>
+          <label class="form-label">Braço (cm)</label>
+          <input type="number" step="0.1" id="measArm" class="form-input" placeholder="35">
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Coxa (cm)</label>
+        <input type="number" step="0.1" id="measThigh" class="form-input" placeholder="55">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Foto (opcional)</label>
+        <input type="file" accept="image/*" id="measPhoto" class="form-input">
+        <div id="measPhotoPreview" class="photo-preview"></div>
+      </div>
+      <button class="primary-btn" id="saveMeasurementBtn">Salvar medição</button>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head"><h2>Histórico de medições</h2></div>
+      <div id="measurementList" class="list"></div>
+    </section>
+  </main>
+
+  <!-- ================= EXERCISE LIBRARY ================= -->
+  <main class="view" id="view-exercises">
+    <div class="form-row">
+      <input type="text" id="exerciseSearch" class="form-input" placeholder="Buscar exercício...">
+    </div>
+    <button class="link-btn" id="addNewExerciseBtn" style="margin-bottom:12px">+ novo exercício</button>
+    <div id="exerciseLibraryList" class="list"></div>
+  </main>
+
+  <!-- ================= WORKOUT BUILDER (montar treino por equipamento/necessidade) ================= -->
+  <main class="view" id="view-builder">
+    <section class="section-block">
+      <div class="section-head"><h2>O que você quer treinar?</h2></div>
+      <div class="chips" id="builderMuscleChips"></div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Equipamentos</h2>
+        <button class="link-btn" data-goto="equipment">gerenciar</button>
+      </div>
+      <label class="toggle-row">
+        <input type="checkbox" id="builderOnlyAvailable" checked>
+        <span>Usar apenas equipamentos que eu tenho disponíveis</span>
+      </label>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Exercícios sugeridos</h2>
+        <span class="muted" id="builderSuggestionCount"></span>
+      </div>
+      <div id="builderSuggestedList" class="list"></div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Treino selecionado</h2>
+        <span class="muted" id="builderSelectedCount">0 exercícios</span>
+      </div>
+      <div id="builderSelectedList" class="list"></div>
+    </section>
+
+    <div class="builder-actions">
+      <button class="secondary-btn" id="builderSaveTemplateBtn">💾 Salvar como treino modelo</button>
+      <button class="primary-btn" id="builderStartNowBtn">▶ Iniciar treino agora</button>
+    </div>
+  </main>
+
+  <!-- ================= EQUIPMENT ================= -->
+  <main class="view" id="view-equipment">
+    <div class="form-row">
+      <input type="text" id="equipmentSearch" class="form-input" placeholder="Buscar equipamento...">
+    </div>
+    <button class="link-btn" id="addNewEquipmentBtn" style="margin-bottom:12px">+ novo equipamento</button>
+    <div id="equipmentList" class="list"></div>
+  </main>
+
+  <!-- ================= SETTINGS ================= -->
+  <main class="view" id="view-settings">
+    <section class="section-block">
+      <div class="section-head"><h2>Dados</h2></div>
+      <button class="secondary-btn" id="exportBtn">⬇️ Exportar backup (.json)</button>
+      <label class="secondary-btn" for="importFile">⬆️ Importar backup</label>
+      <input type="file" accept="application/json" id="importFile" style="display:none">
+    </section>
+    <section class="section-block">
+      <div class="section-head"><h2>Unidade</h2></div>
+      <div class="segmented" id="unitSeg">
+        <button class="seg-btn active" data-value="kg">kg</button>
+        <button class="seg-btn" data-value="lb">lb</button>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head"><h2>Sincronização entre dispositivos</h2></div>
+      <p class="muted" style="margin-top:0">Conecte o mesmo código em dois aparelhos (ex: celular e PC) para manter os dados sempre iguais nos dois.</p>
+      <div id="syncStatusBox" class="toggle-row" style="cursor:default;margin-bottom:12px">
+        <span>⚪</span><span id="syncStatusText" style="flex:1">Sincronização não configurada</span>
+      </div>
+      <div id="syncSetupForm">
+        <label class="form-label">Cole aqui a configuração do Firebase (firebaseConfig)</label>
+        <textarea id="syncConfigInput" class="form-input" rows="4" placeholder="const firebaseConfig = { apiKey: ... };"></textarea>
+        <div class="form-row two-col" style="margin-top:12px">
+          <div>
+            <label class="form-label">Código de sincronização</label>
+            <input type="text" id="syncCodeInput" class="form-input" placeholder="ex: familia-treino-82x">
+          </div>
+          <div style="display:flex;align-items:flex-end">
+            <button class="secondary-btn" id="generateSyncCodeBtn" style="margin:0">🎲 Gerar código</button>
+          </div>
+        </div>
+        <button class="primary-btn" id="syncConnectBtn">🔗 Conectar</button>
+      </div>
+      <button class="secondary-btn" id="syncDisconnectBtn" style="display:none;color:var(--danger)">Desconectar sincronização</button>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head"><h2>Lembretes de treino</h2></div>
+      <p class="muted" style="margin-top:0">Gere um lembrete recorrente para adicionar ao Calendário/Lembretes do seu celular — a notificação funciona mesmo com o app fechado.</p>
+      <div class="chips" id="reminderDaysChips">
+        <button class="chip" data-day="1">Seg</button>
+        <button class="chip" data-day="2">Ter</button>
+        <button class="chip" data-day="3">Qua</button>
+        <button class="chip" data-day="4">Qui</button>
+        <button class="chip" data-day="5">Sex</button>
+        <button class="chip" data-day="6">Sáb</button>
+        <button class="chip" data-day="0">Dom</button>
+      </div>
+      <div class="form-row" style="margin-top:12px">
+        <label class="form-label">Horário</label>
+        <input type="time" id="reminderTimeInput" class="form-input" value="18:00">
+      </div>
+      <button class="primary-btn" id="downloadReminderBtn">📅 Baixar lembrete (.ics)</button>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head"><h2>Sobre</h2></div>
+      <p class="muted">Evolução — acompanhamento de treinos. Seus dados ficam salvos apenas neste dispositivo.</p>
+    </section>
+  </main>
+
+</div>
+
+<!-- ============ MODAL: add exercise to workout ============ -->
+<div class="modal-overlay" id="exerciseModal">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3>Adicionar exercício</h3>
+      <button class="icon-btn" id="closeExerciseModal">✕</button>
+    </div>
+    <input type="text" id="exerciseModalSearch" class="form-input" placeholder="Buscar...">
+    <div id="exerciseModalList" class="list modal-list"></div>
+  </div>
+</div>
+
+<!-- ============ MODAL: sets editor ============ -->
+<div class="modal-overlay" id="setsModal">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3 id="setsModalTitle">Séries</h3>
+      <button class="icon-btn" id="closeSetsModal">✕</button>
+    </div>
+    <div id="setsList"></div>
+    <button class="link-btn" id="addSetBtn">+ adicionar série</button>
+    <button class="primary-btn" id="doneSetsBtn">Concluir</button>
+  </div>
+</div>
+
+<!-- ============ MODAL: save template name ============ -->
+<div class="modal-overlay" id="templateNameModal">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3>Nome do treino</h3>
+      <button class="icon-btn" id="closeTemplateNameModal">✕</button>
+    </div>
+    <input type="text" id="templateNameInput" class="form-input" placeholder="Ex: Treino de peito e tríceps">
+    <button class="primary-btn" id="confirmTemplateNameBtn">Salvar</button>
+  </div>
+</div>
+
+<!-- ============ Toast ============ -->
+<div class="toast" id="toast"></div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-view="dashboard">
+    <span class="nav-icon">🏠</span><span>Início</span>
+  </button>
+  <button class="nav-btn" data-view="history">
+    <span class="nav-icon">📋</span><span>Histórico</span>
+  </button>
+  <button class="nav-btn nav-fab" data-goto="new-workout" data-type="strength">
+    <span class="nav-icon">➕</span>
+  </button>
+  <button class="nav-btn" data-view="progress">
+    <span class="nav-icon">📈</span><span>Progresso</span>
+  </button>
+  <button class="nav-btn" data-view="measurements">
+    <span class="nav-icon">📏</span><span>Medidas</span>
+  </button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
